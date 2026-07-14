@@ -1,0 +1,19 @@
+@model RecipeChecker.UI.Models.RecipeFormModel
+@{
+    ViewData["Title"] = "New recipe";
+}
+
+<h1>New recipe</h1>
+
+<form asp-action="Create" method="post" class="col-lg-9">
+    @Html.AntiForgeryToken()
+    <partial name="_RecipeForm" model="Model" />
+    <div class="mt-4">
+        <button type="submit" class="btn btn-success">Save recipe</button>
+        <a class="btn btn-outline-secondary" asp-action="Index">Cancel</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_IngredientRowsScript" />
+}

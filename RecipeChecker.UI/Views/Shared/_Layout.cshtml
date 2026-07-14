@@ -1,0 +1,94 @@
+@using Microsoft.AspNetCore.Identity
+@using RecipeChecker.Domain.Entities
+@using RecipeChecker.Domain.Interfaces
+@using RecipeChecker.UI.Extensions
+@inject SignInManager<ApplicationUser> SignInManager
+@inject UserManager<ApplicationUser> UserManager
+@inject IHouseholdService Households
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Recipe Checker</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/RecipeChecker.UI.styles.css" asp-append-version="true" />
+</head>
+<body>
+    <header>
+        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-dark bg-success border-bottom box-shadow mb-3">
+            <div class="container-fluid">
+                <a class="navbar-brand fw-bold" asp-controller="Home" asp-action="Index">🍳 Recipe Checker</a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse"
+                        aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
+                    <ul class="navbar-nav flex-grow-1">
+                        @if (SignInManager.IsSignedIn(User))
+                        {
+                            <li class="nav-item"><a class="nav-link" asp-controller="Inventory" asp-action="Index">Pantry</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-controller="Recipes" asp-action="Index">Recipes</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-controller="Chat" asp-action="Index">AI Assistant</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-controller="Inventory" asp-action="Photo">📷 Photo Add</a></li>
+
+                            var userId = UserManager.GetUserId(User)!;
+                            var myHouseholds = await Households.GetForUserAsync(userId);
+                            var activeId = Context.GetActiveHouseholdId();
+                            var active = myHouseholds.FirstOrDefault(h => h.Id == activeId) ?? myHouseholds.FirstOrDefault();
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    🏠 @(active?.Name ?? "No household")
+                                </a>
+                                <ul class="dropdown-menu">
+                                    @foreach (var h in myHouseholds)
+                                    {
+                                        <li>
+                                            <form asp-controller="Household" asp-action="Switch" asp-route-id="@h.Id" method="post" class="dropdown-item p-0">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="returnUrl" value="@Context.Request.Path" />
+                                                <button type="submit" class="dropdown-item @(h.Id == active?.Id ? "active" : "")">@h.Name</button>
+                                            </form>
+                                        </li>
+                                    }
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li><a class="dropdown-item" asp-controller="Household" asp-action="Index">Manage households…</a></li>
+                                </ul>
+                            </li>
+                        }
+                    </ul>
+                    <partial name="_LoginPartial" />
+                </div>
+            </div>
+        </nav>
+    </header>
+    <div class="container">
+        @if (TempData["Success"] is string success)
+        {
+            <div class="alert alert-success alert-dismissible fade show">@success
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+        @if (TempData["Error"] is string error)
+        {
+            <div class="alert alert-danger alert-dismissible fade show">@error
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+        <main role="main" class="pb-3">
+            @RenderBody()
+        </main>
+    </div>
+
+    <footer class="border-top footer text-muted">
+        <div class="container">
+            &copy; 2026 - Recipe Checker - built by Elijah Meldrim
+        </div>
+    </footer>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

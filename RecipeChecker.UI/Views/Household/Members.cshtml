@@ -1,0 +1,28 @@
+@model List<RecipeChecker.Domain.Entities.HouseholdMember>
+@using RecipeChecker.Domain.Entities
+@{
+    var household = (Household)ViewBag.Household;
+    ViewData["Title"] = $"{household.Name} members";
+}
+
+<h1>@household.Name — members</h1>
+<p class="text-muted">Share the invite code <code>@household.InviteCode</code> to add more people.</p>
+
+<table class="table table-striped col-md-8">
+    <thead>
+        <tr><th>Member</th><th>Email</th><th>Role</th><th>Joined</th></tr>
+    </thead>
+    <tbody>
+        @foreach (var member in Model)
+        {
+            <tr>
+                <td>@(string.IsNullOrEmpty(member.User?.DisplayName) ? member.User?.UserName : member.User!.DisplayName)</td>
+                <td>@member.User?.Email</td>
+                <td><span class="badge @(member.Role == HouseholdRole.Owner ? "bg-success" : "bg-secondary")">@member.Role</span></td>
+                <td>@member.JoinedAt.ToLocalTime().ToString("MMM d, yyyy")</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<a class="btn btn-outline-secondary" asp-action="Index">Back to households</a>

@@ -1,0 +1,27 @@
+@{
+    ViewData["Title"] = "Add from photo";
+    var aiConfigured = (bool)(ViewBag.AiConfigured ?? false);
+}
+
+<h1>📷 Add groceries from a photo</h1>
+<p class="text-muted col-md-8">
+    Take a photo of your groceries (or a receipt haul on the counter) and the AI will identify
+    the items and quantities. You review everything before it's added to your pantry.
+</p>
+
+@if (!aiConfigured)
+{
+    <div class="alert alert-warning col-md-8">
+        The AI features need an OpenAI API key. Set the <code>OPENAI_API_KEY</code> environment
+        variable (or <code>OpenAI:ApiKey</code> in user secrets) and restart the app.
+    </div>
+}
+
+<form asp-action="Analyze" method="post" enctype="multipart/form-data" class="col-md-6">
+    @Html.AntiForgeryToken()
+    <div class="mb-3">
+        <input class="form-control" type="file" name="photo" accept="image/jpeg,image/png,image/webp,image/gif" required />
+    </div>
+    <button type="submit" class="btn btn-success" @(aiConfigured ? "" : "disabled")>Analyze photo</button>
+    <a class="btn btn-outline-secondary" asp-action="Index">Back to pantry</a>
+</form>

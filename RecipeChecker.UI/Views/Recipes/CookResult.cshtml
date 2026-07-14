@@ -1,0 +1,47 @@
+@model RecipeChecker.Domain.Models.CookResult
+@{
+    ViewData["Title"] = "Cooked!";
+}
+
+<h1>🍽️ @Model.RecipeName ×@Model.Multiplier.ToString("0.##")</h1>
+
+@if (Model.HasShortfalls)
+{
+    <div class="alert alert-warning">
+        Some ingredients were short — everything available was deducted, but check the list below before you start cooking.
+    </div>
+}
+else
+{
+    <div class="alert alert-success">All ingredients deducted from your pantry. Happy cooking!</div>
+}
+
+<table class="table table-striped col-lg-8">
+    <thead>
+        <tr><th>Ingredient</th><th>Needed</th><th>Deducted</th><th>Remaining in pantry</th><th></th></tr>
+    </thead>
+    <tbody>
+        @foreach (var line in Model.Lines)
+        {
+            <tr>
+                <td>@line.Name</td>
+                <td>@line.Needed.ToString("0.###") @line.Unit</td>
+                <td>@line.Deducted.ToString("0.###")</td>
+                <td>@line.Remaining.ToString("0.###")</td>
+                <td>
+                    @if (line.Shortfall)
+                    {
+                        <span class="badge bg-warning text-dark">short @((line.Needed - line.Deducted).ToString("0.###"))</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-success">ok</span>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<a class="btn btn-success" asp-controller="Inventory" asp-action="Index">View pantry</a>
+<a class="btn btn-outline-secondary" asp-controller="Recipes" asp-action="Index">Back to recipes</a>

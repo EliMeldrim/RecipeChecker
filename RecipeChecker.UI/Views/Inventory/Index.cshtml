@@ -1,0 +1,67 @@
+@model List<RecipeChecker.Domain.Entities.InventoryItem>
+@{
+    ViewData["Title"] = "Pantry";
+}
+
+<div class="d-flex justify-content-between align-items-center">
+    <h1>🥫 Pantry</h1>
+    <a class="btn btn-outline-success" asp-action="Photo">📷 Add from a photo</a>
+</div>
+
+<div class="card my-3">
+    <div class="card-body">
+        <form asp-action="Add" method="post" class="row g-2 align-items-end">
+            @Html.AntiForgeryToken()
+            <div class="col-md-5">
+                <label class="form-label">Ingredient</label>
+                <input type="text" class="form-control" name="name" placeholder="e.g. Flour" required />
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Quantity</label>
+                <input type="number" step="0.001" min="0.001" class="form-control" name="quantity" required />
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Unit</label>
+                <input type="text" class="form-control" name="unit" placeholder="cup, lb, count…" />
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-success w-100">Add</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@if (Model.Count == 0)
+{
+    <div class="alert alert-info">Your pantry is empty — add ingredients above or from a photo.</div>
+}
+else
+{
+    <table class="table table-striped align-middle">
+        <thead>
+            <tr><th>Ingredient</th><th style="width:160px">Quantity</th><th style="width:140px">Unit</th><th style="width:200px"></th></tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                var formId = $"update-{item.Id}";
+                <tr>
+                    <td>@item.Name</td>
+                    <td><input form="@formId" type="number" step="0.001" min="0" class="form-control form-control-sm" name="quantity" value="@item.Quantity.ToString("0.###")" /></td>
+                    <td><input form="@formId" type="text" class="form-control form-control-sm" name="unit" value="@item.Unit" /></td>
+                    <td>
+                        <form id="@formId" asp-action="Update" asp-route-id="@item.Id" method="post" class="d-inline">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-sm btn-outline-success">Save</button>
+                        </form>
+                        <form asp-action="Delete" asp-route-id="@item.Id" method="post" class="d-inline"
+                              onsubmit="return confirm('Remove @item.Name from the pantry?');">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Remove</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

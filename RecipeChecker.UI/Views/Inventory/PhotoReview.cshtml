@@ -1,0 +1,31 @@
+@model List<RecipeChecker.Domain.Models.DetectedItem>
+@{
+    ViewData["Title"] = "Review detected items";
+}
+
+<h1>Review detected groceries</h1>
+<p class="text-muted">Uncheck anything that's wrong, fix names and quantities, then confirm.</p>
+
+<form asp-action="ConfirmDetected" method="post" class="col-md-8">
+    @Html.AntiForgeryToken()
+    <table class="table align-middle">
+        <thead>
+            <tr><th style="width:60px">Add</th><th>Ingredient</th><th style="width:140px">Quantity</th><th style="width:140px">Unit</th></tr>
+        </thead>
+        <tbody>
+            @for (var i = 0; i < Model.Count; i++)
+            {
+                <tr>
+                    <td class="text-center">
+                        <input type="checkbox" class="form-check-input" name="items[@i].Include" value="true" checked />
+                    </td>
+                    <td><input type="text" class="form-control form-control-sm" name="items[@i].Name" value="@Model[i].Name" /></td>
+                    <td><input type="number" step="0.001" min="0" class="form-control form-control-sm" name="items[@i].Quantity" value="@Model[i].Quantity.ToString("0.###")" /></td>
+                    <td><input type="text" class="form-control form-control-sm" name="items[@i].Unit" value="@Model[i].Unit" /></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    <button type="submit" class="btn btn-success">Add selected to pantry</button>
+    <a class="btn btn-outline-secondary" asp-action="Photo">Try another photo</a>
+</form>

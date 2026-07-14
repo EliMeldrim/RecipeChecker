@@ -1,0 +1,99 @@
+@model RecipeChecker.Domain.Entities.Recipe
+@using RecipeChecker.Domain.Models
+@{
+    ViewData["Title"] = Model.Name;
+    var availability = ViewBag.Availability as RecipeAvailability;
+    var isOwner = (bool)(ViewBag.IsOwner ?? false);
+    var steps = Model.StepsText.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+}
+
+<div class="d-flex justify-content-between align-items-start">
+    <div>
+        <h1>@Model.Name</h1>
+        <p class="text-muted">
+            @Model.Description<br />
+            <small>
+                Serves @Model.Servings · @(Model.IsPublic ? "🌍 Public" : "🔒 Private")
+                @if (Model.Owner is not null)
+                {
+                    <text>· by @(string.IsNullOrEmpty(Model.Owner.DisplayName) ? Model.Owner.UserName : Model.Owner.DisplayName)</text>
+                }
+            </small>
+        </p>
+    </div>
+    @if (isOwner)
+    {
+        <div class="btn-group">
+            <a class="btn btn-outline-secondary" asp-action="Edit" asp-route-id="@Model.Id">Edit</a>
+            <form asp-action="Delete" asp-route-id="@Model.Id" method="post"
+                  onsubmit="return confirm('Delete this recipe?');">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-outline-danger">Delete</button>
+            </form>
+        </div>
+    }
+</div>
+
+@if (availability is not null)
+{
+    @if (availability.CanMake)
+    {
+        <div class="alert alert-success">✅ Your pantry covers everything for one batch.</div>
+    }
+    else
+    {
+        <div class="alert alert-warning">
+            ⚠️ Missing or short: @string.Join(", ", availability.MissingIngredients)
+        </div>
+    }
+}
+
+<div class="row g-4">
+    <div class="col-md-5">
+        <div class="card">
+            <div class="card-header">Ingredients <small class="text-muted">(for 1 batch, serves @Model.Servings)</small></div>
+            <ul class="list-group list-group-flush">
+                @foreach (var ingredient in Model.Ingredients)
+                {
+                    <li class="list-group-item">@ingredient.Quantity.ToString("0.###") @ingredient.Unit — @ingredient.Name</li>
+                }
+            </ul>
+        </div>
+
+        <div class="card mt-3">
+            <div class="card-body">
+                <h5 class="card-title">🍽️ Cook it</h5>
+                <p class="text-muted"><small>Pick a batch size — the ingredients are deducted from your pantry.</small></p>
+                <form asp-action="Cook" asp-route-id="@Model.Id" method="post" class="d-flex gap-2 align-items-center flex-wrap">
+                    @Html.AntiForgeryToken()
+                    <div class="btn-group" role="group">
+                        <input type="radio" class="btn-check" name="multiplier" id="mult-half" value="0.5" />
+                        <label class="btn btn-outline-success" for="mult-half">½×</label>
+                        <input type="radio" class="btn-check" name="multiplier" id="mult-one" value="1" checked />
+                        <label class="btn btn-outline-success" for="mult-one">1×</label>
+                        <input type="radio" class="btn-check" name="multiplier" id="mult-two" value="2" />
+                        <label class="btn btn-outline-success" for="mult-two">2×</label>
+                        <input type="radio" class="btn-check" name="multiplier" id="mult-three" value="3" />
+                        <label class="btn btn-outline-success" for="mult-three">3×</label>
+                    </div>
+                    <button type="submit" class="btn btn-success">Cook &amp; deduct</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-7">
+        <div class="card">
+            <div class="card-header">Steps</div>
+            <div class="card-body">
+                <ol class="mb-0">
+                    @foreach (var step in steps)
+                    {
+                        <li class="mb-2">@step</li>
+                    }
+                </ol>
+            </div>
+        </div>
+    </div>
+</div>
+
+<a class="btn btn-outline-secondary mt-3" asp-action="Index">Back to recipes</a>

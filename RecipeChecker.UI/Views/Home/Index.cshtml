@@ -1,0 +1,63 @@
+@using RecipeChecker.Domain.Entities
+@{
+    ViewData["Title"] = "Dashboard";
+    var household = (Household?)ViewBag.Household;
+    var canMake = (List<Recipe>)ViewBag.CanMake;
+    var recentCooks = (List<CookEvent>)ViewBag.RecentCooks;
+}
+
+<h1>@household?.Name</h1>
+<p class="text-muted">Invite code: <code>@household?.InviteCode</code> — share it to add family members.</p>
+
+<div class="row g-4">
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body text-center">
+                <h5 class="card-title">🥫 Pantry</h5>
+                <p class="display-5">@ViewBag.InventoryCount</p>
+                <p class="text-muted">items in stock</p>
+                <a class="btn btn-outline-success" asp-controller="Inventory" asp-action="Index">Manage pantry</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-8">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title">✅ You can make right now</h5>
+                @if (canMake.Count == 0)
+                {
+                    <p class="text-muted">Nothing fully covered by your pantry yet. Ask the <a asp-controller="Chat" asp-action="Index">AI assistant</a> what's close!</p>
+                }
+                else
+                {
+                    <ul class="list-group list-group-flush">
+                        @foreach (var recipe in canMake)
+                        {
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                <a asp-controller="Recipes" asp-action="Details" asp-route-id="@recipe.Id">@recipe.Name</a>
+                                <span class="badge bg-success">Ready</span>
+                            </li>
+                        }
+                    </ul>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (recentCooks.Count > 0)
+{
+    <div class="card mt-4">
+        <div class="card-body">
+            <h5 class="card-title">🍽️ Recently cooked</h5>
+            <ul class="list-group list-group-flush">
+                @foreach (var cook in recentCooks)
+                {
+                    <li class="list-group-item">
+                        @cook.Recipe?.Name <span class="text-muted">×@cook.Multiplier.ToString("0.##") — @cook.CookedAt.ToLocalTime().ToString("MMM d, h:mm tt")</span>
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+}

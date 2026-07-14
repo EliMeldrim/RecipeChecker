@@ -1,0 +1,101 @@
+@{
+    ViewData["Title"] = "AI Assistant";
+    var aiConfigured = (bool)(ViewBag.AiConfigured ?? false);
+}
+
+<h1>🤖 Kitchen assistant</h1>
+<p class="text-muted">Ask what to cook — the assistant knows your pantry and your recipes.</p>
+
+@if (!aiConfigured)
+{
+    <div class="alert alert-warning col-md-8">
+        The AI assistant needs an OpenAI API key. Set the <code>OPENAI_API_KEY</code> environment
+        variable (or <code>OpenAI:ApiKey</code> in user secrets) and restart the app.
+    </div>
+}
+
+<div class="card col-lg-8">
+    <div class="card-body" id="chat-window" style="height: 420px; overflow-y: auto;">
+        <div class="text-muted" id="chat-placeholder">
+            Try: <em>"What can I make for dinner tonight?"</em> or <em>"Something quick with eggs?"</em>
+        </div>
+    </div>
+    <div class="card-footer">
+        <form id="chat-form" class="d-flex gap-2">
+            <input type="text" id="chat-input" class="form-control" placeholder="What should I cook?"
+                   autocomplete="off" @(aiConfigured ? "" : "disabled") />
+            <button type="submit" class="btn btn-success" @(aiConfigured ? "" : "disabled")>Send</button>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    (function () {
+        const windowEl = document.getElementById('chat-window');
+        const form = document.getElementById('chat-form');
+        const input = document.getElementById('chat-input');
+        const history = [];
+
+        function esc(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function bubble(role, html) {
+            document.getElementById('chat-placeholder')?.remove();
+            const wrap = document.createElement('div');
+            wrap.className = 'd-flex mb-2 ' + (role === 'user' ? 'justify-content-end' : 'justify-content-start');
+            wrap.innerHTML =
+                '<div class="p-2 px-3 rounded-3 ' +
+                (role === 'user' ? 'bg-success text-white' : 'bg-light border') +
+                '" style="max-width: 85%;">' + html + '</div>';
+            windowEl.appendChild(wrap);
+            windowEl.scrollTop = windowEl.scrollHeight;
+            return wrap;
+        }
+
+        form.addEventListener('submit', async function (e) {
+            e.preventDefault();
+            const message = input.value.trim();
+            if (!message) return;
+            input.value = '';
+
+            bubble('user', esc(message));
+            history.push({ role: 'user', content: message });
+            const thinking = bubble('assistant', '<em>Thinking…</em>');
+
+            try {
+                const response = await fetch('@Url.Action("Send", "Chat")', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message: message, history: history.slice(0, -1) })
+                });
+                const data = await response.json();
+                thinking.remove();
+
+                if (!response.ok) {
+                    bubble('assistant', '⚠️ ' + esc(data.error || 'Something went wrong.'));
+                    return;
+                }
+
+                let html = esc(data.reply).replace(/\n/g, '<br>');
+                if (data.recipes && data.recipes.length > 0) {
+                    html += '<div class="mt-2 d-flex flex-wrap gap-1">';
+                    for (const recipe of data.recipes) {
+                        html += '<a class="btn btn-sm btn-success" href="@Url.Action("Details", "Recipes")/' +
+                                recipe.id + '">🍽️ ' + esc(recipe.name) + '</a>';
+                    }
+                    html += '</div>';
+                }
+                bubble('assistant', html);
+                history.push({ role: 'assistant', content: data.reply });
+            } catch (err) {
+                thinking.remove();
+                bubble('assistant', '⚠️ Could not reach the assistant. ' + esc(String(err)));
+            }
+        });
+    })();
+</script>
+}

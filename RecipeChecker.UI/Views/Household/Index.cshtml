@@ -1,0 +1,71 @@
+@model List<RecipeChecker.Domain.Entities.Household>
+@{
+    ViewData["Title"] = "Households";
+    var activeId = (int?)ViewBag.ActiveHouseholdId;
+}
+
+<h1>Your households</h1>
+
+<div class="row g-4 mt-1">
+    <div class="col-md-7">
+        @if (Model.Count == 0)
+        {
+            <div class="alert alert-info">You're not in a household yet. Create one or join with an invite code.</div>
+        }
+        else
+        {
+            <div class="list-group">
+                @foreach (var household in Model)
+                {
+                    <div class="list-group-item d-flex justify-content-between align-items-center">
+                        <div>
+                            <strong>@household.Name</strong>
+                            @if (household.Id == activeId)
+                            {
+                                <span class="badge bg-success ms-2">active</span>
+                            }
+                            <br />
+                            <small class="text-muted">Invite code: <code>@household.InviteCode</code></small>
+                        </div>
+                        <div class="btn-group">
+                            <a class="btn btn-sm btn-outline-secondary" asp-action="Members" asp-route-id="@household.Id">Members</a>
+                            @if (household.Id != activeId)
+                            {
+                                <form asp-action="Switch" asp-route-id="@household.Id" method="post" class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-sm btn-success">Make active</button>
+                                </form>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+    <div class="col-md-5">
+        <div class="card mb-3">
+            <div class="card-body">
+                <h5 class="card-title">Create a household</h5>
+                <form asp-action="Create" method="post">
+                    @Html.AntiForgeryToken()
+                    <div class="input-group">
+                        <input type="text" class="form-control" name="name" placeholder="e.g. The Meldrim House" required />
+                        <button type="submit" class="btn btn-success">Create</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Join with invite code</h5>
+                <form asp-action="Join" method="post">
+                    @Html.AntiForgeryToken()
+                    <div class="input-group">
+                        <input type="text" class="form-control text-uppercase" name="inviteCode" placeholder="8-character code" required />
+                        <button type="submit" class="btn btn-outline-success">Join</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

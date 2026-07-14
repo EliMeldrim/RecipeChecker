@@ -1,0 +1,26 @@
+@{
+    ViewData["Title"] = "Welcome";
+}
+
+<div class="text-center py-5">
+    <h1 class="display-4">🍳 Recipe Checker</h1>
+    <p class="lead col-md-8 mx-auto">
+        Track what's in your pantry, save recipes, and let an AI kitchen assistant tell you
+        what you can cook tonight. Cook a recipe and your ingredients are deducted automatically.
+        Snap a photo of your groceries and they're added for you.
+    </p>
+    <p class="col-md-8 mx-auto text-muted">
+        Built for households: share one pantry and recipe box across every member of your home.
+    </p>
+    <div class="mt-4">
+        <a class="btn btn-success btn-lg me-2" asp-area="Identity" asp-page="/Account/Register">Get started</a>
+        <a class="btn btn-outline-success btn-lg" asp-area="Identity" asp-page="/Account/Login">Login</a>
+    </div>
+</div>
+
+<div class="row text-center mt-4">
+    <div class="col-md-3"><h3>🥫</h3><h5>Shared pantry</h5><p class="text-muted">One live inventory per household, kept in sync for everyone.</p></div>
+    <div class="col-md-3"><h3>📖</h3><h5>Your recipes</h5><p class="text-muted">Save recipes privately, share them with your household, or publish them for everyone.</p></div>
+    <div class="col-md-3"><h3>🤖</h3><h5>AI assistant</h5><p class="text-muted">Ask what to cook — it knows your pantry and suggests recipes you can actually make.</p></div>
+    <div class="col-md-3"><h3>📷</h3><h5>Photo import</h5><p class="text-muted">Photograph your groceries and AI adds them to your inventory.</p></div>
+</div>

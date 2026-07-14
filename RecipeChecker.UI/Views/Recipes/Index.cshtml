@@ -1,0 +1,50 @@
+@model List<RecipeChecker.Domain.Entities.Recipe>
+@{
+    ViewData["Title"] = "Recipes";
+    var tab = (string)ViewBag.Tab;
+    var availability = (Dictionary<int, bool>)ViewBag.Availability;
+}
+
+<div class="d-flex justify-content-between align-items-center">
+    <h1>📖 Recipes</h1>
+    <a class="btn btn-success" asp-action="Create">+ New recipe</a>
+</div>
+
+<ul class="nav nav-tabs my-3">
+    <li class="nav-item"><a class="nav-link @(tab == "household" ? "active" : "")" asp-action="Index" asp-route-tab="household">Household</a></li>
+    <li class="nav-item"><a class="nav-link @(tab == "mine" ? "active" : "")" asp-action="Index" asp-route-tab="mine">Mine</a></li>
+    <li class="nav-item"><a class="nav-link @(tab == "public" ? "active" : "")" asp-action="Index" asp-route-tab="public">Public</a></li>
+</ul>
+
+@if (Model.Count == 0)
+{
+    <div class="alert alert-info">No recipes here yet. <a asp-action="Create">Add the first one</a>.</div>
+}
+else
+{
+    <div class="row g-3">
+        @foreach (var recipe in Model)
+        {
+            <div class="col-md-4">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h5 class="card-title d-flex justify-content-between">
+                            <a asp-action="Details" asp-route-id="@recipe.Id" class="text-decoration-none">@recipe.Name</a>
+                            @if (availability.TryGetValue(recipe.Id, out var canMake) && canMake)
+                            {
+                                <span class="badge bg-success">Can make</span>
+                            }
+                        </h5>
+                        <p class="card-text text-muted">@recipe.Description</p>
+                        <p class="card-text">
+                            <small class="text-muted">
+                                Serves @recipe.Servings · @recipe.Ingredients.Count ingredients ·
+                                @(recipe.IsPublic ? "🌍 Public" : "🔒 Private")
+                            </small>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
